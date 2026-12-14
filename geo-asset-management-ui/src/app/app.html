@@ -1,0 +1,17 @@
+<div class="map-container">
+
+  <h2>GeoAsset Management System</h2>
+
+  <p>Washington DC Infrastructure Asset Map</p>
+
+  <arcgis-map
+    basemap="topo-vector"
+    center="-77.0365, 38.8977"
+    zoom="12"
+    (arcgisViewReadyChange)="onMapReady($event)">
+
+    <arcgis-zoom slot="top-left"></arcgis-zoom>
+
+  </arcgis-map>
+
+</div>
