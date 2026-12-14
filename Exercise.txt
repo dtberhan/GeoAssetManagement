@@ -1,0 +1,1005 @@
+chnologies employers expect.
+Phase 1: Build your Geospatial .NET development environment
+1. Final technology stack
+Frontend
+
+
+
+
+
+
+
+
+
+
+
+Angular 21/22
+
+TypeScript, components, services, HTTP Client
+
+
+
+Backend
+
+
+
+
+
+
+
+
+
+
+
+ASP.NET Core Web API (.NET 10)
+
+C#, EF Core, REST APIs, dependency injection
+
+
+
+Database
+
+
+
+
+
+
+
+
+
+
+
+SQL Server
+
+GEOGRAPHY, GEOMETRY, spatial indexes
+
+
+
+Mapping
+
+
+
+
+
+
+
+
+
+
+
+ArcGIS Maps SDK for JavaScript
+
+Interactive maps, layers, search and geospatial visualization
+
+
+
+2. Project architecture
+Let's create a project called GeoAssetManagement.
+
+Recommended solution structure:
+GeoAssetManagement/
+│
+├── GeoAssetManagement.API/
+│   ├── Controllers/
+│   ├── Models/
+│   ├── DTOs/
+│   ├── Services/
+│   ├── Data/
+│   └── Program.cs
+│
+├── GeoAssetManagement.Data/
+│   ├── Repositories/
+│   └── Configurations/
+│
+├── GeoAssetManagement.Models/
+│   ├── Entities/
+│   └── DTOs/
+│
+└── geo-asset-management-ui/
+    ├── src/
+    │   └── app/
+    │       ├── components/
+    │       ├── services/
+    │       └── models/
+    └── package.json
+
+
+3. First development milestone
+We'll build these features progressively:
+
+
+
+
+
+
+
+
+esri.com
+
+
+1. Display an interactive ArcGIS map in Angular.
+2. Add geographic coordinates.
+3. Display asset locations using map markers.
+4. Create an ASP.NET Core API to retrieve assets.
+5. Store geographic coordinates in SQL Server.
+6. Display database records on the map.
+7. Implement nearby-location searches.
+4. Let's check your existing development environment
+Before installing anything, let's avoid duplicating software you already have.
+
+Open PowerShell or the Visual Studio terminal and execute:
+dotnet --version
+node --version
+npm --version
+ng version
+
+
+Also verify that SQL Server is accessible.
+5. Our first exercise
+We'll create a map displaying three sample locations, then progressively connect it to SQL Server through your Web API.
+First learning objective
+Display an interactive ArcGIS map inside an Angular application.
+
+Please share the output of these four commands:
+- dotnet --version
+- node --version
+- npm --version
+- ng version
+I'll use your existing versions to guide you through the setup, one step at a time.
+
+
+v 22.2.6
+Great! Your development environment is already up to date, so we can move directly into building the GIS application.
+
+Your installed versions are:
+
+Technology
+
+Your version
+
+Assessment
+
+.NET SDK
+
+11.0.101
+
+Ready
+
+Node.js
+
+24.18.0
+
+Ready
+
+npm
+
+11.16.0
+
+Ready
+
+Angular CLI
+
+22.2.6
+
+Ready
+
+Recommendation: Let's use .NET 11 for this learning project rather than installing another SDK. It is a newer target than the .NET 10 setup initially proposed. We'll check the installed SDK and runtime before creating the API.
+
+Step 1 – Create the project
+We'll create two independent applications:
+
+GeoAssetManagement.API – ASP.NET Core Web API.
+
+geo-asset-management-ui – Angular frontend.
+
+Our first milestone is to display an interactive ArcGIS map in Angular.
+
+.NET 11 was released in November 2026 and is supported until November 2028. .NET 10 is also supported and is the LTS release. We can use your installed .NET 11 SDK for this project. 
+
+Microsoft Learn
++1
+
+Step 1A – Create the solution
+Open PowerShell and run:
+
+mkdir GeoAssetManagement
+cd GeoAssetManagement
+
+dotnet new sln -n GeoAssetManagement
+
+dotnet new webapi -n GeoAssetManagement.API
+
+dotnet sln add GeoAssetManagement.API/GeoAssetManagement.API.csproj
+
+Run the API:
+
+cd GeoAssetManagement.API
+dotnet run
+
+You should see a message indicating that the API is listening on a localhost address.
+
+Step 1B – Create Angular application
+Open a second terminal in the GeoAssetManagement root directory:
+
+ng new geo-asset-management-ui --routing --style=scss
+
+Enter the application:
+
+cd geo-asset-management-ui
+
+Step 1C – Install ArcGIS
+Run:
+
+npm install @arcgis/map-components @arcgis/core @esri/calcite-components
+
+These are the packages recommended by Esri for Angular integration. 
+
+ArcGIS Maps SDK for JavaScript
++1
+
+Official guide: ArcGIS Maps SDK Angular integration.
+
+Your first checkpoint
+Please complete these three tasks:
+
+
+Create the GeoAssetManagement solution.
+
+Run the ASP.NET Core API.
+
+Create the Angular project and install ArcGIS packages.
+Don't proceed to the map implementation yet.
+
+Once these steps are complete, send me:
+
+Your dotnet run output.
+
+Confirmation that Angular was created successfully.
+
+Confirmation that ArcGIS packages installed successfully.
+
+Next, we'll implement your first interactive ArcGIS map in Angular, including a map centered on Washington, DC, and three sample asset locations.
+
+
+Continued from your past chat
+ng serve -o
+Application bundle generation failed. [1.331 seconds] - 2026-12-13T02:04:29.498Z
+
+X [ERROR] TS2339: Property 'onMapReady' does not exist on type 'AppComponent'. [plugin angular-compiler]
+
+    E:/Projects/Dot Net Projects/GeoAssetManagement/geo-asset-management-ui/src/app/app.html:11:29:
+      11 │     (arcgisViewReadyChange)="onMapReady($event)">
+         ╵                              ~~~~~~~~~~
+
+  Error occurs in the template of component AppComponent.
+
+    E:/Projects/Dot Net Projects/GeoAssetManagement/geo-asset-management-ui/src/app/app.ts:9:15:
+      9 │   templateUrl: './app.html',
+        ╵                ~~~~~~~~~~~~
+
+
+X [ERROR] NG8001: 'arcgis-map' is not a known element:
+1. If 'arcgis-map' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'arcgis-map' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message. Find more at https://next.angular.dev/errors/NG8001 [plugin angular-compiler]
+
+    E:/Projects/Dot Net Projects/GeoAssetManagement/geo-asset-management-ui/src/app/app.html:7:2:
+      7 │   <arcgis-map
+        ╵   ~~~~~~~~~~~
+
+  Error occurs in the template of component AppComponent.
+
+    E:/Projects/Dot Net Projects/GeoAssetManagement/geo-asset-management-ui/src/app/app.ts:9:15:
+      9 │   templateUrl: './app.html',
+        ╵                ~~~~~~~~~~~~
+
+
+X [ERROR] NG8001: 'arcgis-zoom' is not a known element:
+1. If 'arcgis-zoom' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'arcgis-zoom' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message. Find more at https://next.angular.dev/errors/NG8001 [plugin angular-compiler]
+
+    E:/Projects/Dot Net Projects/GeoAssetManagement/geo-asset-management-ui/src/app/app.html:13:4:
+      13 │     <arcgis-zoom slot="top-left"></arcgis-zoom>
+         ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  Error occurs in the template of component AppComponent.
+
+    E:/Projects/Dot Net Projects/GeoAssetManagement/geo-asset-management-ui/src/app/app.ts:9:15:
+      9 │   templateUrl: './app.html',
+        ╵                ~~~~~~~~~~~~
+
+
+Watch mode enabled. Watching for file changes...
+
+Worked for 9s
+The errors are happening because, when we updated AppComponent to load assets from the API, we removed some of the ArcGIS configuration from your original component.
+
+There are two things to fix:
+
+Angular needs to recognize the ArcGIS web components (arcgis-map and arcgis-zoom).
+
+Your HTML calls onMapReady($event), but that method no longer exists in AppComponent.
+
+Let's restore both without losing your API integration.
+
+1. Update src/app/app.ts
+Use this version:
+
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  OnInit
+} from '@angular/core';
+
+import { AssetService } from './services/asset-service';
+import { Asset } from './models/asset';
+
+// Register ArcGIS web components
+import '@arcgis/map-components/components/arcgis-map';
+import '@arcgis/map-components/components/arcgis-zoom';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  templateUrl: './app.html',
+  styleUrl: './app.scss'
+})
+export class AppComponent implements OnInit {
+
+  assets: Asset[] = [];
+
+  constructor(private assetService: AssetService) {}
+
+  ngOnInit(): void {
+    this.loadAssets();
+  }
+
+  loadAssets(): void {
+    this.assetService.getAssets().subscribe({
+      next: (data) => {
+        this.assets = data;
+        console.log('Assets loaded:', this.assets);
+      },
+      error: (error) => {
+        console.error('Error loading assets:', error);
+      }
+    });
+  }
+
+  onMapReady(event: CustomEvent): void {
+    console.log('ArcGIS map is ready!', event);
+  }
+}
+
+If you previously configured your ArcGIS API key in app.ts, retain that configuration too. Do not expose the key in screenshots or public repositories.
+
+2. Check src/app/app.html
+Your existing map template can remain:
+
+<div class="map-container">
+  <h2>GeoAsset Management System</h2>
+  <p>Washington DC Infrastructure Asset Map</p>
+
+  <arcgis-map
+    basemap="topo-vector"
+    center="-77.0365, 38.8977"
+    zoom="12"
+    (arcgisViewReadyChange)="onMapReady($event)">
+
+    <arcgis-zoom slot="top-left"></arcgis-zoom>
+
+  </arcgis-map>
+</div>
+
+3. Run Angular again
+ng serve -o
+
+The three changes solve your errors:
+
+Error
+
+Solution
+
+onMapReady does not exist
+
+Added the method
+
+arcgis-map unknown
+
+Imported ArcGIS map component
+
+arcgis-zoom unknown
+
+Imported ArcGIS zoom component
+
+These are the integration steps recommended in Esri's official Angular documentation. 
+
+ArcGIS Maps SDK for JavaScript
+
+Next milestone: Once Angular compiles, we'll add the database assets to an ArcGIS GraphicsLayer so the three locations appear as actual map markers.
+
+This might also interest you.
+
+
+
+Assets loaded 3
+Excellent! 🎉 Your Angular application is successfully communicating with your ASP.NET Core API and retrieving all three records from SQL Server.
+
+API integration successful
+Now let's put those records on the ArcGIS map.
+
+Step 6 — Display database assets as ArcGIS markers
+We'll use GraphicsLayer to create a marker for every asset returned by your API.
+
+1. Update app.ts
+Add these imports:
+
+import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
+import Graphic from '@arcgis/core/Graphic';
+import Point from '@arcgis/core/geometry/Point';
+
+Add a property to your component:
+
+private graphicsLayer = new GraphicsLayer();
+
+2. Update your onMapReady() method
+Replace the existing method with:
+
+onMapReady(event: CustomEvent): void {
+
+  const mapElement = event.target as HTMLArcgisMapElement;
+
+  const view = mapElement.view;
+
+  view.map.add(this.graphicsLayer);
+
+  this.displayAssets();
+}
+
+3. Create the displayAssets() method
+Add this method inside AppComponent:
+
+displayAssets(): void {
+
+  this.graphicsLayer.removeAll();
+
+  this.assets.forEach(asset => {
+
+    const point = new Point({
+      longitude: asset.longitude,
+      latitude: asset.latitude
+    });
+
+    const marker = new Graphic({
+      geometry: point,
+
+      symbol: {
+        type: 'simple-marker',
+        color: 'red',
+        size: '12px',
+        outline: {
+          color: 'white',
+          width: 1
+        }
+      },
+
+      attributes: {
+        id: asset.id,
+        name: asset.name,
+        assetType: asset.assetType
+      },
+
+      popupTemplate: {
+        title: '{name}',
+        content: `
+          <b>Asset Type:</b> {assetType}<br>
+          <b>Asset ID:</b> {id}
+        `
+      }
+    });
+
+    this.graphicsLayer.add(marker);
+
+  });
+}
+
+4. Important: Coordinate the API response and map initialization
+There are two asynchronous operations:
+
+Angular loads assets from the API.
+
+ArcGIS initializes the map.
+
+We need to make sure markers appear regardless of which finishes first.
+
+Update your loadAssets() method:
+
+loadAssets(): void {
+
+  this.assetService.getAssets().subscribe({
+
+    next: (data) => {
+
+      this.assets = data;
+
+      console.log('Assets loaded:', this.assets);
+
+      this.displayAssets();
+    },
+
+    error: (error) => {
+      console.error('Error loading assets:', error);
+    }
+
+  });
+}
+
+The displayAssets() method will run when the API responds and again when the map becomes ready.
+
+Expected result
+Physical Points in the Geographic Names Information System (GNIS)
+You should see three red markers around Washington DC. Clicking a marker should display its asset information.
+
+One important note: If TypeScript reports that HTMLArcgisMapElement is not defined, tell me. We can use the ArcGIS component's inferred type or a suitable type from the installed SDK version.
+
+Once this works, we'll add asset-type filtering and a search function to make the application more realistic.
+
+view.map is possibly null
+Good catch. TypeScript is warning that view.map might be null. We should handle that safely rather than suppressing the warning.
+
+Update your onMapReady() method:
+
+onMapReady(event: CustomEvent): void {
+
+  const mapElement = event.target as HTMLArcgisMapElement;
+
+  const view = mapElement.view;
+
+  if (!view || !view.map) {
+    console.error('ArcGIS map is not ready.');
+    return;
+  }
+
+  view.map.add(this.graphicsLayer);
+
+  this.displayAssets();
+}
+
+Why does this work?
+!view checks whether the map view exists.
+
+!view.map checks whether the map object exists.
+
+return prevents accessing a null object.
+
+Once both checks pass, TypeScript allows view.map.add().
+
+Important: Keep this.displayAssets() in both onMapReady() and loadAssets(). This handles either the API or map loading first.
+
+Try compiling again:
+
+ng serve -o
+
+If it compiles successfully, we'll test whether all three database assets appear as markers on your Washington DC map.
+
+For the Angular and ASP.NET Core application, here's one CI/CD pipeline option.
+
+
+
+should I add this.displayAssets(); to loadAssets as well
+Yes! Keep this.displayAssets() in both methods. This is important because the API and ArcGIS map load independently.
+
+1. In loadAssets()
+loadAssets(): void {
+  this.assetService.getAssets().subscribe({
+    next: (data) => {
+      this.assets = data;
+
+      console.log('Assets loaded:', this.assets);
+
+      this.displayAssets();
+    },
+    error: (error) => {
+      console.error('Error loading assets:', error);
+    }
+  });
+}
+
+2. In onMapReady()
+onMapReady(event: CustomEvent): void {
+  const mapElement = event.target as HTMLArcgisMapElement;
+  const view = mapElement.view;
+
+  if (!view || !view.map) {
+    console.error('ArcGIS map is not ready.');
+    return;
+  }
+
+  view.map.add(this.graphicsLayer);
+
+  this.displayAssets();
+}
+
+Why both?
+Scenario A: API finishes first
+
+API returns three assets.
+displayAssets() runs, but the map isn't ready yet.
+
+ArcGIS initializes and displayAssets() runs again.
+
+Three markers appear.
+Scenario B: Map finishes first
+
+ArcGIS initializes.
+displayAssets() runs with an empty array.
+
+API returns three assets.
+displayAssets() runs again and adds three markers.
+
+Go ahead and keep both calls. This ensures your map works regardless of which operation finishes first.
+
+For the asset-mapping code, here's one CI/CD option for building and deploying software.
+
+
+
+all three markers appear on the map and displays the details when clicked
+Fantastic! 🎉 You've successfully completed your first end-to-end geospatial application feature.
+
+Milestone completed SQL Server → ASP.NET Core → Angular → ArcGIS
+
+Your application now:
+
+Retrieves infrastructure assets from SQL Server.
+
+Exposes them through ASP.NET Core Web API.
+
+Fetches the records using Angular HttpClient.
+
+Displays all three locations as ArcGIS map markers.
+
+Shows asset details when a marker is clicked.
+
+This is a real GIS application workflow, not just a static map.
+
+What we've built
+GeoAssetManagement
+Tree Services
+Database records
+
+3 assets
+Washington Office
+
+Lincoln Memorial
+
+Union Station
+
+Backend
+
+Working
+ASP.NET Core + EF Core + SQL Server
+
+Frontend
+
+Working
+Angular 22 + ArcGIS Maps SDK
+
+Next development milestone: Spatial queries
+Now I recommend moving beyond displaying points and implementing actual GIS functionality.
+
+Here is the next development sequence:
+
+Feature
+
+What you'll learn
+
+1. Asset CRUD
+
+Create, edit, delete assets
+
+2. Asset type filtering
+
+Filter buildings, monuments, transportation
+
+3. Nearby asset search
+
+Find assets within a specified distance
+
+4. SQL Server Geography
+
+Store and query spatial data
+
+5. Spatial indexing
+
+Improve geographic query performance
+
+6. Geocoding
+
+Convert addresses into coordinates
+
+My recommendation: Before moving into advanced GIS, let's implement complete Asset CRUD functionality. You'll learn how a real enterprise application manages infrastructure records, including adding a new asset from Angular and immediately displaying it on the map.
+
+Next, we can build the Add Asset form in Angular, connected to your existing POST /api/assets endpoint.
+
+For the Angular and ArcGIS asset app, here's one cloud-native development platform option.
+
+====================================
+
+lets implement complete asset CRUD functionality
+Absolutely. Let's turn GeoAssetManagement into a complete GIS asset management application with full CRUD functionality.
+
+We'll implement CRUD in both the ASP.NET Core backend and Angular frontend, then connect the operations to the ArcGIS map.
+
+GeoAssetManagement — CRUD development plan
+Four core operations
+Create
+
+Register a new infrastructure asset and place it on the map.
+
+Read
+
+Retrieve assets from SQL Server and display them on the map.
+
+Update
+
+Edit asset details and geographic coordinates.
+
+Delete
+
+Remove an asset from the database and map.
+
+Phase 1 — Complete the ASP.NET Core API
+You already have:
+
+GET /api/assets
+
+GET /api/assets/{id}
+
+POST /api/assets
+
+We need to add:
+
+PUT /api/assets/{id}
+
+DELETE /api/assets/{id}
+
+Step 1. Update your Asset model
+Open Models/Asset.cs.
+
+Let's add validation for geographic coordinates:
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GeoAssetManagement.API.Models;
+
+public class Asset
+{
+    public int Id { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(50)]
+    public string AssetType { get; set; } = string.Empty;
+
+    public string? Description { get; set; }
+
+    [Range(-90, 90)]
+    public double Latitude { get; set; }
+
+    [Range(-180, 180)]
+    public double Longitude { get; set; }
+}
+
+GIS concept: Latitude ranges from -90 to 90 degrees, while longitude ranges from -180 to 180 degrees.
+
+These validations prevent invalid geographic coordinates from being submitted through the API.
+
+Step 2. Update AssetsController
+Open Controllers/AssetsController.cs.
+
+Replace your existing controller with this complete version:
+
+using GeoAssetManagement.API.Data;
+using GeoAssetManagement.API.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace GeoAssetManagement.API.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class AssetsController : ControllerBase
+{
+    private readonly ApplicationDbContext _context;
+
+    public AssetsController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    // READ: Get all assets
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Asset>>> GetAssets()
+    {
+        var assets = await _context.Assets.ToListAsync();
+
+        return Ok(assets);
+    }
+
+    // READ: Get asset by ID
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Asset>> GetAsset(int id)
+    {
+        var asset = await _context.Assets.FindAsync(id);
+
+        if (asset == null)
+            return NotFound();
+
+        return Ok(asset);
+    }
+
+    // CREATE: Add new asset
+    [HttpPost]
+    public async Task<ActionResult<Asset>> CreateAsset(Asset asset)
+    {
+        _context.Assets.Add(asset);
+
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(
+            nameof(GetAsset),
+            new { id = asset.Id },
+            asset
+        );
+    }
+
+    // UPDATE: Modify existing asset
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateAsset(
+        int id,
+        Asset updatedAsset)
+    {
+        var asset = await _context.Assets.FindAsync(id);
+
+        if (asset == null)
+            return NotFound();
+
+        asset.Name = updatedAsset.Name;
+        asset.AssetType = updatedAsset.AssetType;
+        asset.Description = updatedAsset.Description;
+        asset.Latitude = updatedAsset.Latitude;
+        asset.Longitude = updatedAsset.Longitude;
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    // DELETE: Remove asset
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteAsset(int id)
+    {
+        var asset = await _context.Assets.FindAsync(id);
+
+        if (asset == null)
+            return NotFound();
+
+        _context.Assets.Remove(asset);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+}
+
+Notice that we retrieve the existing entity before updating it. This allows Entity Framework Core to track the changes correctly.
+
+Step 3. Understand your API endpoints
+Your API now supports all five operations:
+
+HTTP
+
+Endpoint
+
+Purpose
+
+GET
+
+/api/assets
+
+Get all assets
+
+GET
+
+/api/assets/1
+
+Get asset by ID
+
+POST
+
+/api/assets
+
+Create asset
+
+PUT
+
+/api/assets/1
+
+Update asset
+
+DELETE
+
+/api/assets/1
+
+Delete asset
+
+No new migration is needed because we haven't changed the database schema.
+
+Phase 2 — Test your API
+Run your backend:
+
+dotnet run
+
+Open Swagger:
+
+https://localhost:7152/swagger
+
+Test these operations in order:
+
+GET — retrieve the three existing assets.
+
+POST — create a new asset.
+
+GET — verify that the new asset exists.
+
+PUT — change the asset's name or coordinates.
+
+GET — verify the changes.
+
+DELETE — delete the test asset.
+
+GET — verify it is gone.
+
+For your POST test, use:
+
+{
+  "name": "Washington Bridge",
+  "assetType": "Bridge",
+  "description": "Infrastructure test asset",
+  "latitude": 38.9000,
+  "longitude": -77.0100
+}
+
+What comes after backend CRUD?
+We'll extend your Angular AssetService with:
+
+createAsset(asset: Asset): Observable<Asset>
+
+updateAsset(id: number, asset: Asset): Observable<void>
+
+deleteAsset(id: number): Observable<void>
+
+Then we'll create an Angular asset management interface with:
+
+An asset list/table.
+
+An Add Asset form.
+
+An Edit Asset form.
+
+A Delete confirmation.
+
+Automatic ArcGIS marker refresh after changes.
+
+Your first task
+Backend CRUD
+Complete Steps 1–3 and test all five endpoints in Swagger.
+
+Let me know when all five API operations work. Then we'll build the Angular CRUD interface and connect it to your existing map.
+
+
+

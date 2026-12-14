@@ -1,0 +1,30 @@
+
+# Visual Studio
+.vs/
+**/.vs/
+
+# .NET build output
+**/bin/
+**/obj/
+
+# User-specific files
+*.user
+*.suo
+
+# Logs
+*.log
+
+# Angular dependencies
+**/node_modules/
+
+# Angular build output
+**/dist/
+**/.angular/
+
+# Environment files
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
