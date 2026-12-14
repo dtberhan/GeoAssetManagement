@@ -1,0 +1,4 @@
+export const environment = {
+  production: false,
+  arcgisApiKey: 'AAPTaQdWkHx_YHlMWEZT7Vf3JrQ..uat-RxFfw3v3UWR89U7qCvA08TTs5PzmfKSMfxyniVIYB3C--OM-HkLZaWwGzU_PPxjXoVNeYtBQZyDi66luXj6uPnPmu-E-PoViPPjR4NzkGL99t2uGbQFUT3kCPUIwkC-JUOCiTLjcdleiCAZcMU-nKS-KC-rWGwdLPYLXmRYMlaMoqQAhvbDQMRvdUbahcEdUr6Vele3hswn03ss5Z4diy5zfpvkK1CZdYVmBk5yZgYSZ1WkfR0I.AT1_H1ZFZmHP'
+};
